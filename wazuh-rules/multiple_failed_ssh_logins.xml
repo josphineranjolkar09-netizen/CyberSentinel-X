@@ -1,0 +1,13 @@
+<group name="local,linux,authentication,brute_force,">
+
+  <rule id="100601" level="10" frequency="5" timeframe="300">
+    <if_matched_sid>5710</if_matched_sid>
+    <same_source_ip />
+    <description>CyberSentinel X: Multiple SSH failed login attempts detected from the same source IP.</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>linux,authentication,brute_force,</group>
+  </rule>
+
+</group>

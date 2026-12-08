@@ -1,0 +1,21 @@
+title: Suspicious DNS Query to Unusual Domain
+id: 7d4a2c91-8e36-4b15-a2f9-6c0e8d5b1234
+status: experimental
+description: Detects unusually long DNS query names in Suricata DNS events.
+references:
+    - https://attack.mitre.org/techniques/T1071/004/
+author: CyberSentinel X
+date: 2026/12/04
+tags:
+    - attack.t1071.004
+logsource:
+    category: dns
+    product: suricata
+detection:
+    selection:
+       data.event_type: dns
+       data.dns.queries.rrname|re: '.{50,}'
+    condition: selection
+falsepositives:
+    - Legitimate long DNS queries
+level: medium

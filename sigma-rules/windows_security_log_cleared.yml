@@ -1,0 +1,21 @@
+title: Windows Security Log Cleared
+id: 8f4c2d91-7a63-4b12-9e35-6c1a8d0f2b47
+status: experimental
+description: Detects clearing of the Windows Security event log.
+references:
+    - https://attack.mitre.org/techniques/T1070/001/
+author: CyberSentinel X
+date: 2026/12/04
+tags:
+    - attack.defense-impairment
+    - attack.t1070.001
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 1102
+    condition: selection
+falsepositives:
+    - Legitimate administrative activity
+level: high

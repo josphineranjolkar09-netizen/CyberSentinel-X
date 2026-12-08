@@ -1,0 +1,23 @@
+title: Suspicious PowerShell Encoded Command
+id: 2b1d9c8e-1a2b-4c3d-8e5f-6a7b8c9d0e11
+status: experimental
+description: Detects PowerShell execution using encoded command arguments
+author: CyberSentinel X
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        CommandLine|contains:
+            - '-enc'
+            - '-encodedcommand'
+    condition: selection
+falsepositives:
+    - Legitimate administrative scripts
+level: medium
+tags:
+    - attack.execution
+    - attack.t1059.001

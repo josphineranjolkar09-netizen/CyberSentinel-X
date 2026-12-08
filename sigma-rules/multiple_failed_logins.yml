@@ -1,0 +1,25 @@
+title: Multiple Failed Login Attempts
+id: 4e7c2a91-8d35-4f62-a109-7b3c5e8d2f41
+status: experimental
+description: Detects Windows logon failures caused by incorrect passwords
+author: CyberSentinel X
+
+logsource:
+    product: windows
+    service: security
+
+detection:
+    selection:
+        EventID: 4625
+        SubStatus: '0xC000006A'
+    condition: selection
+
+falsepositives:
+    - Users entering incorrect passwords
+    - Users repeatedly forgetting their passwords
+    - Misconfigured applications
+
+level: medium
+
+tags:
+    - attack.t1110

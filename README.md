@@ -322,6 +322,67 @@ The exercises demonstrate endpoint monitoring, application audit logging, custom
 - [End-to-End Attack Detection and Validation](docs/end-to-end-attack-detection.md)
 
 
+### Windows Security Audit Log Clearing Detection – Event ID 1102
+
+**Objective:** Validate detection of Windows Security audit log clearing through Windows Security Event ID 1102 and centralized Wazuh monitoring.
+
+**Test activity:** Cleared the Windows Security event log using an elevated PowerShell session with `wevtutil cl Security`.
+
+**Windows verification:** Confirmed Event ID `1102` in Windows Event Viewer using PowerShell. The event message was `The audit log was cleared.`
+
+**Wazuh detection:**
+- Agent: `DESKTOP-STAU3TC` (ID `002`)
+- Event ID: `1102`
+- Wazuh Rule ID: `63103`
+- Alert Level: `5`
+- Description: `The audit log was cleared`
+- MITRE ATT&CK: `T1070` – Indicator Removal
+- Tactic: Defense Evasion
+- Decoder: `windows_eventchannel`
+
+**Result:** Successfully verified Windows event generation, Wazuh archive collection, and rule-based alert detection.
+
+**Evidence:** `evidence/screenshots/Windows Logs/Wazuh_Windows_Security_Log_Cleared_Event1102.png`
+
+**Conclusion:** Windows Security Event ID 1102 provides valuable telemetry for detecting audit log clearing, an activity that may indicate an attempt to remove evidence and evade detection.
+
+
+### Linux Security Monitoring and Privilege Escalation Detection
+
+**Objective:** Validate Linux authentication monitoring, user account management monitoring, and privilege escalation detection using Wazuh.
+
+**1. SSH Authentication Monitoring**
+- Monitored SSH authentication activity on the Ubuntu endpoint.
+- Verified SSH authentication events in Wazuh archives.
+- Evidence: `evidence/screenshots/Wazuh_Ubuntu_SSH_Authentication_Monitoring.png`
+
+**2. Sudo Authentication Monitoring**
+- Monitored sudo authentication and privileged command execution.
+- Verified sudo-related events through centralized Wazuh logging.
+- Evidence: `evidence/screenshots/Wazuh_Ubuntu_Sudo_Authentication_Monitoring.png`
+
+**3. Linux User Account Monitoring**
+- Monitored Linux user account creation and deletion.
+- Verified account management events through Wazuh.
+- Evidence: `evidence/screenshots/Wazuh_Ubuntu_User_Account_Created_Deleted.png`
+
+**4. Linux Privilege Escalation Detection – pkexec**
+- Executed a controlled `pkexec id` test on the Ubuntu endpoint.
+- Confirmed execution with root privileges.
+- Agent: `josphine-ubuntu` (ID `001`)
+- Custom Wazuh Rule ID: `100600`
+- Alert Level: `10`
+- Detection: `CyberSentinel X: Linux pkexec privilege escalation activity detected`
+- MITRE ATT&CK: `T1548.001` – Setuid and Setgid
+- Log source: `/var/log/auth.log` and journald
+- Evidence: `evidence/screenshots/Wazuh_Linux_Privilege_Escalation_Pkexec.png`
+
+**Result:** Successfully verified Linux event collection and custom Wazuh detection of pkexec privilege escalation activity.
+
+**Conclusion:** Linux authentication, account management, and privileged execution monitoring provide useful visibility into suspicious administrative activity and potential privilege escalation attempts.
+
+---
+
 ### Windows Sysmon Process Monitoring
 
 **Objective:** Validate process creation monitoring on the Windows endpoint through Sysmon and centralized collection using Wazuh.
@@ -457,3 +518,422 @@ Evidence: `evidence/screenshots/stage-windows-sysmon-account-discovery.png`
 **Evidence:**
 
 ![Sysmon Event ID 5 - Process Termination](evidence/Sysmon_EventID_5_Process_Termination.png)
+
+
+### TCP Three-Way Handshake Analysis Using Wireshark
+
+**Objective:** To capture and analyze the TCP connection establishment process using Wireshark.
+
+**Methodology:** Generated HTTPS traffic from the Ubuntu VM using `curl -I https://example.com` and analyzed the TCP packets using the Wireshark display filter `tcp.port == 443`.
+
+**Observations:**
+1. SYN: Client initiated a TCP connection.
+2. SYN-ACK: Server acknowledged the connection request.
+3. ACK: Client acknowledged the server response.
+
+**Result:** Successfully captured and verified all three stages of the TCP Three-Way Handshake.
+
+**Security Relevance:** Understanding TCP handshake traffic helps SOC analysts investigate network connections, recognize SYN scanning activity, and identify potential SYN flood attacks.
+
+**Evidence:**
+
+![TCP Three-Way Handshake](evidence/screenshots/wireshark/Wireshark_TCP_Three_Way_Handshake.png)
+
+
+### TCP SYN Port Scan Analysis Using Wireshark
+
+**Objective:** To analyze TCP SYN scan traffic and identify open and closed ports on the target system.
+
+**Source:** Kali Linux (`192.168.180.132`)
+
+**Target:** Ubuntu Linux (`192.168.180.128`)
+
+**Methodology:** Performed TCP port scanning in the lab and captured the network traffic using Wireshark. Analyzed TCP flags and responses to determine port states.
+
+**Analysis:**
+- **SYN:** Connection request initiated by the scanner.
+- **SYN, ACK:** Target indicates that the TCP port is open and accepting connections.
+- **RST, ACK:** Target indicates that the TCP port is closed.
+- Observed TCP connection requests and responses to understand port scanning behavior.
+
+**Tools:** Nmap, Wireshark
+
+**Evidence screenshots:**
+- `Wireshark_TCP_SYN_Scan_Requests.png`
+- `Wireshark_TCP_SYN_Scan_Detection.png`
+- `Wireshark_TCP_SYN_Scan_Open_Ports.png`
+- `Wireshark_TCP_SYN_Scan_Closed_Ports.png`
+
+![TCP SYN Scan Requests](evidence/screenshots/wireshark/Wireshark_TCP_SYN_Scan_Requests.png)
+
+![TCP SYN Scan Detection](evidence/screenshots/wireshark/Wireshark_TCP_SYN_Scan_Detection.png)
+
+![TCP Open Ports](evidence/screenshots/wireshark/Wireshark_TCP_SYN_Scan_Open_Ports.png)
+
+![TCP Closed Ports](evidence/screenshots/wireshark/Wireshark_TCP_SYN_Scan_Closed_Ports.png)
+
+**Learning Outcome:** Learned to distinguish open and closed TCP ports by analyzing TCP flags, understand SYN scan behavior, and identify network reconnaissance activity through packet capture analysis.
+
+### ICMP Ping Traffic Analysis Using Wireshark
+
+**Objective:** To capture and analyze ICMP Echo Request and Echo Reply packets.
+
+**Source:** Kali Linux (`192.168.180.132`)
+
+**Destination:** Ubuntu Linux (`192.168.180.128`)
+
+**Methodology:** Generated ICMP traffic using `ping -c 4 192.168.180.128` and analyzed the packets using Wireshark with the display filter `icmp`.
+
+**Analysis:**
+- ICMP Echo Request (Type 8): Request sent from Kali to Ubuntu.
+- ICMP Echo Reply (Type 0): Response sent from Ubuntu to Kali.
+- Verified source and destination IP addresses and ICMP packet sequence numbers.
+- Observed successful request-response communication.
+
+**Tool:** Wireshark
+
+**Evidence:**
+
+![Wireshark ICMP Ping Analysis](evidence/screenshots/wireshark/Wireshark_ICMP_Ping_Analysis.png)
+
+**Learning Outcome:** Understood ICMP communication, Echo Request and Echo Reply packets, and network connectivity verification.
+
+### DNS Query and Response Analysis Using Wireshark
+
+**Objective:** Capture and analyze DNS queries and responses using Wireshark.
+
+**Methodology:** Generated DNS traffic and analyzed query and response packets using Wireshark.
+
+**Observations:**
+1. Identified DNS query packets.
+2. Identified DNS response packets.
+3. Verified domain name resolution and returned IP addresses.
+
+**Result:** Successfully captured and analyzed DNS query and response traffic.
+
+**Security Relevance:** DNS traffic analysis helps SOC analysts investigate suspicious domain lookups, potential DNS tunneling, and malicious domain communication.
+
+**Evidence:**
+
+![Wireshark DNS Query and Response](evidence/screenshots/wireshark/Wireshark_DNS_Query_Response.png)
+
+---
+
+## Threat Intelligence Using VirusTotal
+
+**Objective:** Investigate a file using VirusTotal and understand how threat intelligence supports SOC operations.
+
+**Tool:** VirusTotal
+
+**Sample:** EICAR Antivirus Test File
+
+**Investigation Activities:**
+- Searched the SHA-256 hash of the EICAR test file.
+- Analyzed antivirus vendor detection results.
+- Examined file hashes, type and size.
+- Reviewed file submission and analysis history.
+- Investigated associated filenames.
+- Examined related domains, IP addresses, execution parents and dropped files.
+
+**Key Learning Outcomes:**
+- Understood hash-based threat intelligence.
+- Learned to interpret antivirus detection results.
+- Investigated file metadata and historical information.
+- Understood relationships between files and network indicators.
+- Learned how VirusTotal supports SOC threat investigations.
+
+**Evidence Screenshots:**
+
+![VirusTotal Detection](evidence/virustotal/VirusTotal_EICAR_File_Detection.png)
+
+![VirusTotal Basic Properties](evidence/virustotal/VirusTotal_EICAR_File_Basic_Properties.png)
+
+![VirusTotal History](evidence/virustotal/VirusTotal_EICAR_File_History.png)
+
+![VirusTotal Names](evidence/virustotal/VirusTotal_EICAR_File_Names.png)
+
+![VirusTotal Relations](evidence/virustotal/VirusTotal_EICAR_File_Relations.png)
+
+**Detailed Documentation:** [VirusTotal Threat Intelligence](docs/virustotal-threat-intelligence.md)
+
+**Result:** Successfully completed a VirusTotal threat intelligence investigation using the EICAR antivirus test file.
+
+---
+
+## Threat Detection Using Sigma Rules
+
+**Objective:** Develop and test a Sigma detection rule to identify suspicious PowerShell execution using encoded commands.
+
+**Tool:** Sigma CLI 3.1.0
+
+**Detection Rule:** `sigma-rules/suspicious_powershell_execution.yml`
+
+**Detection Details:**
+- Detects PowerShell execution using `powershell.exe` or `pwsh.exe`.
+- Identifies encoded command arguments such as `-enc` and `-encodedcommand`.
+- Uses Windows process creation as its log source.
+- Maps the detection to MITRE ATT&CK T1059.001 (PowerShell).
+
+**Implementation Activities:**
+- Created and validated a custom Sigma YAML rule with zero errors.
+- Installed the Elasticsearch conversion backend.
+- Converted the Sigma rule into an Elasticsearch Lucene query.
+- Saved the converted query in `sigma-rules/suspicious_powershell_execution_lucene.txt`.
+- Generated and executed a Base64-encoded PowerShell test command.
+- Verified Sysmon Event ID 1 in Wazuh archives.
+- Tested the equivalent Lucene detection conditions against the archived event using Wazuh field mappings.
+- Verified the corresponding Wazuh alert.
+
+**Detection Evidence:**
+- Endpoint: `DESKTOP-STAU3TC`
+- Sysmon Event ID: `1`
+- Event Record ID: `81027`
+- Wazuh Rule ID: `92057`
+- Wazuh Alert Level: `12`
+- Alert Description: PowerShell.exe spawned a PowerShell process which executed a Base64 encoded command.
+
+**Supporting Files:**
+- `sigma-rules/powershell_encoded_command_test.md`
+- `sigma-rules/suspicious_powershell_execution_lucene.txt`
+
+**Key Learning Outcomes:**
+- Understood Sigma-based threat detection.
+- Learned Sigma YAML rule creation and validation.
+- Practiced Sigma-to-Lucene conversion.
+- Understood field mapping between ECS and Wazuh Sysmon events.
+- Verified detection conditions against real collected endpoint telemetry.
+- Understood the distinction between Sigma query testing and native Wazuh alert generation.
+
+**Result:** Successfully created and validated a custom Sigma rule, converted it into a Lucene query, tested its equivalent detection conditions against Wazuh archives, and verified a corresponding Wazuh PowerShell alert.
+
+
+### Multiple Failed Login Attempts Detection
+
+**Objective:** Detect repeated failed Windows login attempts that may indicate a brute-force attack.
+
+**Detection Details:**
+- **Detection Name:** Multiple Failed Login Attempts Detection
+- **Platform:** Windows
+- **Log Source:** Windows Security Event Log
+- **Event ID:** 4625 – Failed Logon
+- **Detection Tool:** Wazuh
+- **Rule Type:** Frequency-based correlation rule
+- **Detection Threshold:** 5 failed login attempts within 5 minutes
+- **MITRE ATT&CK:** T1110 – Brute Force
+
+**Detection Logic:**
+1. Monitor Windows Security Event ID 4625.
+2. Identify repeated failed login attempts.
+3. Correlate attempts using the target username.
+4. Generate a Wazuh alert when the configured threshold is reached.
+
+**Rule File:**
+`wazuh-rules/multiple_failed_logins.xml`
+
+**Evidence:**
+- Wazuh alert screenshot: `evidence/screenshots/Windows Logs/Multiple_Failed_Login_Detection_Wazuh.png`
+
+**Expected Outcome:**
+
+Wazuh should generate an alert when multiple failed login attempts meet the configured correlation threshold.
+
+**Status:**
+Successfully tested and verified in Wazuh. Five failed Windows login attempts within five minutes triggered correlation rule 100200 (Level 10).
+
+
+
+### Suspicious Scheduled Task Creation Detection
+
+**Objective:** Detect suspicious Windows scheduled task creation that may indicate persistence or execution through scheduled tasks.
+
+**Detection Details:**
+- **Detection Name:** Suspicious Scheduled Task Creation
+- **Platform:** Windows
+- **Log Source:** Microsoft Sysmon Operational Log
+- **Sysmon Event ID:** 1 – Process Creation
+- **Process:** schtasks.exe
+- **Detection Tool:** Sigma and Wazuh
+- **Sigma Rule:** sigma-rules/suspicious_scheduled_task_creation.yml
+- **Wazuh Rule ID:** 100106
+- **Wazuh Alert Level:** 10
+- **MITRE ATT&CK:** T1053.005 – Scheduled Task
+
+**Detection Logic:**
+1. Monitor Windows process creation events.
+2. Identify execution of schtasks.exe.
+3. Detect commands containing the /create argument.
+4. Generate a Wazuh alert through the custom detection rule.
+
+**Test Command:**
+
+schtasks.exe /create /tn SOC_ScheduledTask_Test2 /tr notepad.exe /sc once /st 23:59 /f
+
+**Verified Results:**
+- Sysmon Event ID 1 successfully captured the process creation.
+- Wazuh received the Windows event from DESKTOP-STAU3TC.
+- Custom Wazuh rule 100106 triggered successfully.
+- Alert level: 10.
+- MITRE ATT&CK mapping: T1053.005.
+
+**Evidence:**
+- Wazuh dashboard detection verified.
+- Screenshot: `evidence/screenshots/Windows Logs/Wazuh_ScheduledTask_Detection.png`
+
+**Status:** Successfully tested and verified in Wazuh.
+**Limitation:** The Sigma rule was validated and converted to Lucene. End-to-end Wazuh alert generation using the converted Sigma query has not yet been verified.
+
+
+### Windows Security Log Cleared Detection
+
+**Objective:** Detect attempts to clear the Windows Security event log, which may indicate efforts to remove evidence of suspicious activity.
+
+**Detection Details:**
+- Windows Security Event ID: `1102`
+- Sigma rule: `sigma-rules/windows_security_log_cleared.yml`
+- Lucene query: `sigma-rules/windows_security_log_cleared_lucene.txt`
+- Detection condition: `winlog.channel:Security AND event.code:1102`
+- MITRE ATT&CK: T1070.001 – Clear Windows Event Logs
+
+**Validation:**
+- Created a Sigma rule targeting Windows Security Event ID 1102.
+- Prepared the equivalent Lucene query for Wazuh archive searches.
+- Captured the Wazuh evidence for the Windows Security Log Cleared event.
+
+**Detection Evidence:**
+
+Screenshot: `evidence/screenshots/Windows Logs/Wazuh_Windows_Security_Log_Cleared_Event1102.png`
+
+### Remote Desktop Protocol (RDP) Login Detection
+
+**Objective:** Monitor successful Remote Desktop logins on the Windows endpoint using Wazuh and Windows Security audit events.
+
+**Test Environment:**
+- Attacker machine: Kali Linux (`192.168.180.132`)
+- Target machine: Windows (`DESKTOP-STAU3TC`)
+- Wazuh Agent ID: `002`
+- Test account: `SOC_RDP_Test`
+
+**Detection Details:**
+- Windows Security Event ID: `4624` – Successful logon
+- Logon Type: `10` – Remote Interactive (RDP)
+- Wazuh Rule ID: `100500`
+- Source IP: `192.168.180.132`
+- Logoff Event ID: `4634`
+
+**Validation:**
+- Established an RDP session from Kali Linux to the Windows endpoint.
+- Verified successful RDP authentication through Event ID 4624.
+- Confirmed Logon Type 10 and the source IP address.
+- Verified the corresponding session logoff through Event ID 4634.
+- Confirmed Windows Security events in Wazuh archives and Discover.
+
+**Evidence:**
+- Screenshot: `evidence/screenshots/Windows Logs/Wazuh_RDP_Successful_Logon.png`
+
+**Status:** Successfully tested and verified in Wazuh.
+
+
+### Suspicious DNS Query Detection
+
+**Objective:** Identify unusually long DNS query names that may indicate suspicious DNS-based communication.
+
+**Technology:** Suricata, Wazuh, Sigma, Lucene
+
+**MITRE ATT&CK:** T1071.004 – DNS
+
+**Verification Results:**
+- Suricata DNS events successfully reached Wazuh archives.
+- Test DNS query `test123456789abcdef.example.com` was found in `archives.json`.
+- Sigma rule syntax and condition validation completed.
+- Sigma-to-Lucene conversion was performed.
+
+**Current Status:**  verified.
+
+**Evidence:**
+- Screenshot: `evidence/screenshots/Suspicious_DNS_Query_Wazuh_Archive.png`
+
+**Limitation:** End-to-end detection of unusually long DNS query names as a Wazuh alert has  been confirmed.
+
+
+### Windows Logs Evidence Screenshots
+
+Windows Security and Wazuh detection screenshots are organized in
+`evidence/screenshots/Windows Logs/`.
+
+Evidence includes:
+- Windows failed login – Event ID 4625
+- Special privileges assigned – Event ID 4672
+- User account created – Event ID 4720
+- User account deleted – Event ID 4726
+- Windows Security log cleared – Event ID 1102
+- Successful RDP login
+- Multiple failed login detection
+- Scheduled task creation detection
+
+
+## Bash and Python Automation
+
+Tested the following automation scripts successfully.
+
+### Bash Scripts
+- `scripts/bash/failed_login_monitor.sh`
+  - Detects SSH failed login attempts.
+  - Displays total attempts and detection threshold.
+  - Runtime test completed successfully.
+
+- `scripts/bash/wazuh_log_collector.sh`
+  - Collects security events from Wazuh archives.
+  - Generated JSON report containing 769 security events.
+  - Runtime test completed successfully using sudo.
+
+### Python Scripts
+- `scripts/python/security_log_analyzer.py`
+  - Analyzes Wazuh security logs.
+  - Identified 6 PAM and 10 SSH authentication failures.
+  - Runtime test completed successfully.
+
+- `scripts/python/suspicious_ip_detector.py`
+  - Detects suspicious IP addresses based on failed login thresholds.
+  - Detected 192.168.180.132 with 8 failed attempts.
+  - Runtime test completed successfully.
+
+### Report Validation
+- Generated report: `reports/wazuh_security_events_20261207_161234.json`
+- Total records: 769
+- JSON Lines validation: Passed
+- Invalid records: 0
+
+
+### 12. Incident Management: Alert Triage, Investigation, Escalation and Reporting
+
+#### 12.1 Alert Triage
+- Monitored Wazuh security alerts for suspicious account-discovery activity.
+- Identified and confirmed the account-discovery detection.
+- Reviewed the alert details and associated event information.
+- Classified the activity as authorized lab testing.
+
+#### 12.2 Incident Investigation
+- Examined the generated security event and its detection details.
+- Verified that the activity originated from an authorized lab exercise.
+- Confirmed that the detection rule correctly identified the account-discovery behavior.
+- No evidence of unauthorized account discovery was identified during the investigation.
+
+#### 12.3 Escalation Decision
+- Decision: No escalation required.
+- Reason: The activity was intentionally generated as part of authorized security testing.
+- Classification: Benign test activity.
+- The alert was retained as evidence of successful detection and investigation.
+
+#### 12.4 Incident Reporting
+The investigation outcome was documented with the following details:
+
+| Field | Result |
+|---|---|
+| Detection | Account-discovery activity |
+| Detection status | Confirmed |
+| Investigation | Completed |
+| Classification | Benign test activity |
+| Escalation | Not required |
+| Final disposition | Closed – Authorized Lab Activity |
+
+**Outcome:** Successfully demonstrated the SOC incident-management workflow, including alert triage, investigation, escalation decision-making and incident reporting.

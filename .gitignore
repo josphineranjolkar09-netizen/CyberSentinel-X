@@ -28,3 +28,4 @@ __pycache__/
 # Virtual environments
 venv/
 .venv/
+sigma-venv/

@@ -1,0 +1,64 @@
+<!-- Local rules -->
+
+<!-- Modify it at your will. -->
+<!-- Copyright (C) 2015, Wazuh Inc. -->
+
+<!-- Example -->
+
+<group name="local,ids,snort,">
+
+  <!-- Snort FTP Detection -->
+  <rule id="100101" level="8">
+  <if_sid>20100,20101</if_sid>
+  <id>^1:1000001:1$</id>
+    <decoded_as>snort</decoded_as>
+    <description>Snort: FTP Connection Attempt Detected</description>
+    <group>ids,snort,ftp,</group>
+  </rule>
+
+<!-- Snort ICMP Detection -->
+<rule id="100102" level="8">
+  <if_sid>20100,20101</if_sid>
+  <id>^1:1000002:1$</id>
+  <decoded_as>snort</decoded_as>
+  <description>Snort: ICMP Connection Attempt Detected</description>
+  <group>ids,snort,icmp,</group>
+</rule>
+
+
+  <!-- Snort HTTP Detection -->
+  <rule id="100103" level="8">
+<if_sid>20100,20101</if_sid>
+    <id>^1:1000003:1$</id>
+    <decoded_as>snort</decoded_as>
+    <description>Snort: HTTP Connection Attempt Detected</description>
+    <group>ids,snort,http,</group>
+  </rule>
+
+</group>
+
+<group name="local,web,application_security,">
+
+  <rule id="100105" level="8">
+    <decoded_as>soc-upload-rejected</decoded_as>
+    <description>SOC: Rejected file upload - disallowed extension.</description>
+    <group>file_upload,</group>
+  </rule>
+
+</group>
+
+
+<group name="local,sysmon,scheduled_task,">
+
+  <rule id="100106" level="10">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\schtasks\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)/create</field>
+    <description>SOC: Suspicious scheduled task creation using schtasks.exe</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+    <group>sysmon,process_creation,persistence,scheduled_task,</group>
+  </rule>
+
+</group>

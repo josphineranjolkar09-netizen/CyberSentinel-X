@@ -1,0 +1,28 @@
+{
+  "incident_id": "005",
+  "incident_name": "Suspicious Remote Login - RDP",
+  "evidence_type": "Structured evidence summary",
+  "detection_platform": "Wazuh SIEM",
+  "detection_rule_id": "100500",
+  "alert_level": 8,
+  "windows_event_id": "4624",
+  "logon_type": 10,
+  "affected_host": "DESKTOP-STAU3TC",
+  "agent_id": "002",
+  "user_account": "SOC_RDP_Test",
+  "severity": "Medium - Provisional",
+  "priority": "Medium - Provisional",
+  "mitre_attack": {
+    "tactic": "Lateral Movement",
+    "technique": "T1021.001",
+    "name": "Remote Desktop Protocol"
+  },
+  "evidence_files": [
+    "evidence/windows-event-logs/Wazuh_RDP_Successful_Logon.png",
+    "evidence/windows-event-logs/Wazuh_RDP_Successful_Logon1.png"
+  ],
+  "raw_wazuh_alert_json": "Not recovered",
+  "investigation_status": "Documented",
+  "incident_context": "Controlled SOC detection practical",
+  "assessment": "No unauthorized access or compromise established."
+}

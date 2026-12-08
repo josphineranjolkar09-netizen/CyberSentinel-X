@@ -1,0 +1,25 @@
+{
+  "incident_id": "004",
+  "incident_name": "Windows Security Log Cleared",
+  "evidence_type": "Structured evidence summary",
+  "detection_platform": "Wazuh SIEM",
+  "detection_rule_id": "63103",
+  "windows_event_id": "1102",
+  "affected_host": "DESKTOP-STAU3TC",
+  "agent_id": "002",
+  "event_source": "Windows Security Log",
+  "severity": "High - Provisional",
+  "priority": "High - Provisional",
+  "mitre_attack": {
+    "tactic": "Defense Evasion",
+    "technique": "T1070.001",
+    "name": "Clear Windows Event Logs"
+  },
+  "evidence_files": [
+    "evidence/windows-event-logs/Wazuh_Windows_Security_Log_Cleared_Event1102.png"
+  ],
+  "raw_wazuh_alert_json": "Not recovered",
+  "investigation_status": "Documented",
+  "incident_context": "Controlled SOC detection practical",
+  "assessment": "No malicious intent or compromise established."
+}

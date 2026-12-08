@@ -1,0 +1,1 @@
+data.event_type:dns AND data.dns.queries.rrname:/.{50,}/

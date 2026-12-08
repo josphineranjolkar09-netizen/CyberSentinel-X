@@ -1,0 +1,22 @@
+title: Suspicious Remote Interactive Logon
+id: 7a9c2e51-4b83-4f61-9d12-8c5e3a7b6f20
+status: experimental
+description: Detects successful Remote Desktop interactive logons.
+references:
+    - https://attack.mitre.org/techniques/T1021/001/
+author: CyberSentinel X
+date: 2026-12-04
+tags:
+    - attack.lateral-movement
+    - attack.t1021.001
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4624
+        LogonType: 10
+    condition: selection
+falsepositives:
+    - Authorized remote desktop administration
+level: medium
